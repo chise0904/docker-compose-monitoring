@@ -1,0 +1,44 @@
+global:
+  resolve_timeout: 5m
+  # smtp_smarthost: 'smtp.gmail.com:587'
+  # smtp_from: 'your-email@gmail.com'
+  # smtp_auth_username: 'your-email@gmail.com'
+  # smtp_auth_password: 'your-app-password'
+  # smtp_require_tls: true
+
+route:
+  group_by: ['alertname']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 1h
+  receiver: 'web.hook' # 默認接收者，下面定義
+
+receivers:
+  - name: 'web.hook'
+    webhook_configs:
+      - url: 'http://127.0.0.1:5001/' # 這裡只是一個佔位符，防止報錯
+
+  # --- 如果你要發送到 Slack，請使用下面的配置 ---
+  # - name: 'slack-notifications'
+  #   slack_configs:
+  #   - api_url: 'https://hooks.slack.com/services/T00000/B00000/XXXXXXXX'
+  #     channel: '#alerts'
+  #     send_resolved: true
+
+  # - name: 'teams-notification'
+  #   webhook_configs:
+  #   # 指向剛剛創建的 prometheus-msteams 容器的 2000 端口
+  #   # 注意：路徑通常是 /alertmanager
+  #   - url: '<http://prometheus-msteams:2000/alertmanager>'
+  #     send_resolved: true # 故障恢復時也發送通知
+
+  # - name: 'email-notifications'
+  #   email_configs:
+  #   - to: 'boss@company.com'
+  #     send_resolved: true
+      # - to: 'admin@company.com'
+      #   send_resolved: true
+      
+      # # 第二個人
+      # - to: 'boss@company.com'
+      #   send_resolved: true

@@ -1,0 +1,42 @@
+// Prometheus metrics collection
+prometheus.scrape "default" {
+  targets = [
+    {"__address__" = "cadvisor:8080"},
+    {"__address__" = "node-exporter:9100"},
+  ]
+  forward_to = [prometheus.remote_write.default.receiver]
+}
+
+prometheus.remote_write "default" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
+}
+
+// Docker logs collection
+loki.source.docker "default" {
+  host = "unix:///var/run/docker.sock"
+  targets = []
+  forward_to = [loki.write.default.receiver]
+  relabel_rules = loki.relabel.docker.rules
+}
+
+loki.relabel "docker" {
+  forward_to = [loki.write.default.receiver]
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    target_label = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_log_stream"]
+    target_label = "stream"
+  }
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
